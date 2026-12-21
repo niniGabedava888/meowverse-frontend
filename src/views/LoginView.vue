@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { login } from "@/api/auth";
-import { saveTokens } from "@/api/tokenStorage";
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth-store";
 
 const email = ref("");
 const password = ref("");
@@ -13,17 +13,19 @@ const isLoading = ref(false);
 const errorMessage = ref("");
 
 const router = useRouter();
+const auth = useAuthStore();
 
 async function onSubmit() {
   errorMessage.value = "";
   isLoading.value = true;
   try {
-    const { accessToken, refreshToken } = await login({
-      email: email.value,
-      password: password.value,
-    });
-    saveTokens({ accessToken, refreshToken });
-    router.push("/");
+    auth.setSession(
+      await login({
+        email: email.value,
+        password: password.value,
+      }),
+    );
+    await router.push({ name: "home" });
   } catch (error) {
     errorMessage.value =
       error instanceof Error ? error.message : "Something went wrong";

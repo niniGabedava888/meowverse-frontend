@@ -23,3 +23,6 @@ export interface AuthResponse {
   refreshToken: string;
   user: AuthUser;
 }
+
+/** The few user fields the app keeps in memory for the whole session. Both AuthUser and CurrentUser fit it. */
+export type SessionUser = Pick<AuthUser, "id" | "email" | "name" | "surname">;

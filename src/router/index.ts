@@ -1,19 +1,55 @@
-import LoginView from "@/views/LoginView.vue";
-import RegisterView from "@/views/RegisterView.vue";
 import { createRouter, createWebHistory } from "vue-router";
+import AppLayout from "@/layouts/AppLayout.vue";
+import { useAuthStore } from "@/stores/auth-store";
+
+declare module "vue-router" {
+  interface RouteMeta {
+    /** Only logged-in users may open this route. */
+    requiresAuth?: boolean;
+    /** Only logged-out users may open this route (login, register). */
+    guestOnly?: boolean;
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      // Every page for logged-in users is a child of this one, so they all get the header.
+      path: "/",
+      component: AppLayout,
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: "",
+          name: "home",
+          component: () => import("@/views/HomeView.vue"),
+        },
+      ],
+    },
+    {
       path: "/login",
-      component: LoginView,
+      name: "login",
+      component: () => import("@/views/LoginView.vue"),
+      meta: { guestOnly: true },
     },
     {
       path: "/register",
-      component: RegisterView,
+      name: "register",
+      component: () => import("@/views/RegisterView.vue"),
+      meta: { guestOnly: true },
     },
+    { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
   ],
+});
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore();
+  // After a refresh the tokens are still there but the user is not: restore it before deciding.
+  await auth.loadUser();
+
+  if (to.meta.requiresAuth && !auth.isLoggedIn) return { name: "login" };
+  if (to.meta.guestOnly && auth.isLoggedIn) return { name: "home" };
 });
 
 export default router;
