@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { login } from "@/api/auth";
+import { saveTokens } from "@/api/tokenStorage";
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
@@ -17,11 +18,11 @@ async function onSubmit() {
   errorMessage.value = "";
   isLoading.value = true;
   try {
-    const { accessToken } = await login({
+    const { accessToken, refreshToken } = await login({
       email: email.value,
       password: password.value,
     });
-    localStorage.setItem("token", accessToken);
+    saveTokens({ accessToken, refreshToken });
     router.push("/");
   } catch (error) {
     errorMessage.value =

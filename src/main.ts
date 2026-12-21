@@ -4,6 +4,9 @@ import "./assets/main.css";
 
 import App from "./App.vue";
 import router from "./router";
+import { setSessionExpiredHandler } from "./api/http";
+
+setSessionExpiredHandler(() => router.push("/login"));
 
 const app = createApp(App);
 

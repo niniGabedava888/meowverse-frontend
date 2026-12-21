@@ -13,10 +13,13 @@ export interface LoginRequest {
 export interface AuthUser {
   id: number;
   email: string;
+  name: string;
+  surname: string;
   createdAt: string;
 }
 
 export interface AuthResponse {
   accessToken: string;
+  refreshToken: string;
   user: AuthUser;
 }
