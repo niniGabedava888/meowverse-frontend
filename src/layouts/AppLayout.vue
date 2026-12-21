@@ -4,6 +4,11 @@ import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth-store";
 
 const auth = useAuthStore();
+
+const links = [
+  { name: "cats", label: "My cats" },
+  { name: "requests", label: "My requests" },
+];
 const router = useRouter();
 
 const initial = computed(() => auth.user?.name.charAt(0).toUpperCase() ?? "?");
@@ -20,7 +25,7 @@ async function onLogout() {
       class="sticky top-0 z-10 border-b border-[#c3d1bc] bg-[#fffdf8]/90 backdrop-blur"
     >
       <div
-        class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6"
       >
         <RouterLink
           to="/"
@@ -36,6 +41,21 @@ async function onLogout() {
           </svg>
           MeowVerse
         </RouterLink>
+
+        <nav
+          class="order-3 flex w-full gap-1 sm:order-none sm:w-auto sm:flex-1"
+          aria-label="Main"
+        >
+          <RouterLink
+            v-for="link in links"
+            :key="link.name"
+            :to="{ name: link.name }"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4f6b4e] transition hover:bg-[#e4ecdf]"
+            active-class="bg-[#e4ecdf] text-[#3f5a3e]"
+          >
+            {{ link.label }}
+          </RouterLink>
+        </nav>
 
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-2">

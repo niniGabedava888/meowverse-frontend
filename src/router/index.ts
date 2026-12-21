@@ -25,6 +25,31 @@ const router = createRouter({
           name: "home",
           component: () => import("@/views/HomeView.vue"),
         },
+        {
+          path: "cats",
+          name: "cats",
+          component: () => import("@/views/CatsView.vue"),
+        },
+        {
+          path: "cats/new",
+          name: "cat-new",
+          component: () => import("@/views/CatFormView.vue"),
+        },
+        {
+          path: "cats/:id(\\d+)/edit",
+          name: "cat-edit",
+          component: () => import("@/views/CatFormView.vue"),
+        },
+        {
+          path: "requests",
+          name: "requests",
+          component: () => import("@/views/RequestsView.vue"),
+        },
+        {
+          path: "requests/new",
+          name: "request-new",
+          component: () => import("@/views/RequestFormView.vue"),
+        },
       ],
     },
     {
