@@ -46,3 +46,18 @@ export function ageLabel(
   if (months < 12) return plural(months, "month");
   return plural(Math.floor(months / 12), "year");
 }
+
+/** `Maine Coon · 2 years · Female`, skipping whatever is unknown. */
+export function catDetails(cat: {
+  breed: string | null;
+  birthDate: string | null;
+  sex: "MALE" | "FEMALE" | null;
+}): string {
+  return [
+    cat.breed,
+    ageLabel(cat.birthDate),
+    cat.sex === "MALE" ? "Male" : cat.sex === "FEMALE" ? "Female" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

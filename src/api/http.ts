@@ -8,6 +8,17 @@ import {
 
 const API_URL = import.meta.env.VITE_API_URL;
 
+/** An error that remembers the HTTP status, so callers can tell a 404 ("not there") from a real failure. */
+export class HttpError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
 // Called when the session is really over (refresh token rejected or missing).
 // The app decides what that means, usually "go to /login", so this file does not import the router.
 let onSessionExpired: (() => void) | null = null;
@@ -118,7 +129,7 @@ export async function http<T>(
   }
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response));
+    throw new HttpError(await readErrorMessage(response), response.status);
   }
 
   // 204 No Content (for example logout) has no body to parse.

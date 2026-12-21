@@ -41,6 +41,21 @@ const router = createRouter({
           component: () => import("@/views/CatFormView.vue"),
         },
         {
+          path: "browse",
+          name: "browse",
+          component: () => import("@/views/BrowseView.vue"),
+        },
+        {
+          path: "browse/:id(\\d+)",
+          name: "browse-detail",
+          component: () => import("@/views/BrowseDetailView.vue"),
+        },
+        {
+          path: "sitter-profile",
+          name: "sitter-profile",
+          component: () => import("@/views/SitterProfileView.vue"),
+        },
+        {
           path: "requests",
           name: "requests",
           component: () => import("@/views/RequestsView.vue"),

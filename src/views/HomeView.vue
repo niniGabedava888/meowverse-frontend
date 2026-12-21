@@ -14,6 +14,16 @@ const cards = [
     title: "Sitting requests",
     text: "Post the dates you are away and find someone who can visit your home.",
   },
+  {
+    name: "browse",
+    title: "Find a cat to sit",
+    text: "Browse open requests from owners and see which ones suit your days.",
+  },
+  {
+    name: "sitter-profile",
+    title: "Your sitter profile",
+    text: "Tell owners about your experience, so they know who will be visiting.",
+  },
 ];
 </script>
 

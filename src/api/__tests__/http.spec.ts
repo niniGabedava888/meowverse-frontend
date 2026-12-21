@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { http, setSessionExpiredHandler } from "../http";
+import { HttpError, http, setSessionExpiredHandler } from "../http";
 import { getAccessToken, getRefreshToken, saveTokens } from "../tokenStorage";
 
 const json = (body: unknown, status = 200) =>
@@ -127,5 +127,17 @@ describe("http", () => {
     await expect(
       http("/auth/logout", { method: "POST" }),
     ).resolves.toBeUndefined();
+  });
+
+  it("throws an HttpError that carries the status, so callers can tell a 404 from a failure", async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({ message: "No such profile found" }, 404),
+    );
+
+    const error = await http("/sitter-profile/me").catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).status).toBe(404);
+    expect((error as HttpError).message).toBe("No such profile found");
   });
 });

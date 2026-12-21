@@ -8,6 +8,8 @@ const auth = useAuthStore();
 const links = [
   { name: "cats", label: "My cats" },
   { name: "requests", label: "My requests" },
+  { name: "browse", label: "Browse requests" },
+  { name: "sitter-profile", label: "Sitter profile" },
 ];
 const router = useRouter();
 

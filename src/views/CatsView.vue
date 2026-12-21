@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 import { deleteCat, listMyCats } from "@/api/cats";
 import CatAvatar from "@/components/CatAvatar.vue";
-import { ageLabel } from "@/lib/format";
+import { catDetails } from "@/lib/format";
 import {
   cardClass,
   dangerButton,
@@ -42,16 +42,6 @@ async function remove(cat: Cat) {
     deletingId.value = null;
     confirmingId.value = null;
   }
-}
-
-function details(cat: Cat) {
-  return [
-    cat.breed,
-    ageLabel(cat.birthDate),
-    cat.sex === "MALE" ? "Male" : cat.sex === "FEMALE" ? "Female" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 }
 </script>
 
@@ -99,8 +89,8 @@ function details(cat: Cat) {
         </div>
         <div class="p-5">
           <h2 class="text-xl font-bold">{{ cat.name }}</h2>
-          <p v-if="details(cat)" class="mt-1 text-sm text-[#5b6b57]">
-            {{ details(cat) }}
+          <p v-if="catDetails(cat)" class="mt-1 text-sm text-[#5b6b57]">
+            {{ catDetails(cat) }}
           </p>
 
           <div class="mt-4 flex flex-wrap gap-2">

@@ -245,13 +245,17 @@ async function onSubmit() {
             :class="inputClass"
           />
         </FormField>
-        <FormField label="Notes for sitters" for="notes">
+        <FormField
+          label="Notes for the sitter"
+          for="notes"
+          hint="Private too, so feel free to add access details. Shared only with the sitter you accept."
+        >
           <textarea
             id="notes"
             v-model="form.notes"
             rows="3"
             maxlength="1000"
-            placeholder="Building access, preferred times, anything useful"
+            placeholder="Door code, preferred times, anything useful"
             :class="inputClass"
           />
         </FormField>
