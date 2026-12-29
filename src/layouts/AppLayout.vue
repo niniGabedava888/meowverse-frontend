@@ -9,6 +9,7 @@ const links = [
   { name: "cats", label: "My cats" },
   { name: "requests", label: "My requests" },
   { name: "browse", label: "Browse requests" },
+  { name: "applications", label: "My applications" },
   { name: "sitter-profile", label: "Sitter profile" },
 ];
 const router = useRouter();

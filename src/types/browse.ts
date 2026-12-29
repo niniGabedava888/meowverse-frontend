@@ -1,4 +1,6 @@
+import type { ApplicationStatus } from "./application";
 import type { Sex } from "./cat";
+import type { TimeWindow } from "./sittingRequest";
 
 export interface Page<T> {
   items: T[];
@@ -26,8 +28,12 @@ export interface BrowseRequest {
   /** In GEL. */
   pricePerDay: number;
   city: string;
+  /** Empty means the owner is flexible. */
+  timeWindows: TimeWindow[];
   cat: BrowseCat;
   owner: { name: string; photoUrl: string | null };
+  /** Set when the logged-in sitter already applied to this request. */
+  myApplication: { id: number; status: ApplicationStatus } | null;
 }
 
 export interface BrowseRequestDetail extends Omit<BrowseRequest, "cat"> {

@@ -7,6 +7,7 @@ import {
 import CatAvatar from "@/components/CatAvatar.vue";
 import { countDays } from "@/lib/dates";
 import { formatDateRange, formatPrice, plural } from "@/lib/format";
+import { timeWindowsLabel } from "@/lib/requestForm";
 import {
   cardClass,
   dangerButton,
@@ -134,38 +135,57 @@ async function cancel(request: SittingRequest) {
           </p>
           <p class="mt-1 text-sm text-[#5b6b57]">
             {{ request.city }} · {{ plural(request.visitsPerDay, "visit") }} a
-            day · {{ formatPrice(request.pricePerDay) }} a day
+            day · {{ formatPrice(request.pricePerDay) }} a day ·
+            {{ timeWindowsLabel(request.timeWindows) }}
           </p>
         </div>
 
-        <div v-if="request.status === 'OPEN'" class="flex gap-2">
-          <button
-            v-if="confirmingId !== request.id"
-            type="button"
-            :class="dangerButton"
-            @click="confirmingId = request.id"
+        <div class="flex flex-col gap-2 sm:items-end">
+          <RouterLink
+            v-if="request.status === 'OPEN' || request.status === 'MATCHED'"
+            :to="{ name: 'request-applications', params: { id: request.id } }"
+            :class="request.pendingApplications > 0 ? primaryButton : secondaryButton"
           >
-            Cancel request
-          </button>
-          <template v-else>
+            {{
+              request.pendingApplications > 0
+                ? `${plural(request.pendingApplications, "applicant")} waiting`
+                : "Applicants"
+            }}
+          </RouterLink>
+          <div v-if="request.status === 'OPEN'" class="flex gap-2">
+              <RouterLink
+                :to="{ name: 'request-edit', params: { id: request.id } }"
+                :class="secondaryButton"
+                >Edit</RouterLink
+              >
             <button
+              v-if="confirmingId !== request.id"
               type="button"
               :class="dangerButton"
-              :disabled="cancellingId === request.id"
-              @click="cancel(request)"
+              @click="confirmingId = request.id"
             >
-              {{
-                cancellingId === request.id ? "Cancelling..." : "Yes, cancel"
-              }}
+              Cancel request
             </button>
-            <button
-              type="button"
-              :class="secondaryButton"
-              @click="confirmingId = null"
-            >
-              Keep
-            </button>
-          </template>
+            <template v-else>
+              <button
+                type="button"
+                :class="dangerButton"
+                :disabled="cancellingId === request.id"
+                @click="cancel(request)"
+              >
+                {{
+                  cancellingId === request.id ? "Cancelling..." : "Yes, cancel"
+                }}
+              </button>
+              <button
+                type="button"
+                :class="secondaryButton"
+                @click="confirmingId = null"
+              >
+                Keep
+              </button>
+            </template>
+          </div>
         </div>
       </li>
     </ul>

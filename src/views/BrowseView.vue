@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { browseRequests } from "@/api/browse";
 import { getMySitterProfile } from "@/api/sitterProfile";
+import ApplicationStatusBadge from "@/components/ApplicationStatusBadge.vue";
 import CatAvatar from "@/components/CatAvatar.vue";
 import FormField from "@/components/FormField.vue";
 import { countDays } from "@/lib/dates";
@@ -14,6 +15,7 @@ import {
   validateFilters,
 } from "@/lib/browseFilters";
 import { catDetails, formatDateRange, formatPrice, plural } from "@/lib/format";
+import { timeWindowsLabel } from "@/lib/requestForm";
 import {
   cardClass,
   inputClass,
@@ -248,8 +250,15 @@ function goToPage(page: number) {
                   · {{ plural(request.visitsPerDay, "visit") }} a day ·
                   {{ request.city }}
                 </p>
-                <p class="mt-3 text-sm text-[#5b6b57]">
-                  Posted by {{ request.owner.name }}
+                <p class="mt-1 text-sm text-[#5b6b57]">
+                  Visits: {{ timeWindowsLabel(request.timeWindows).toLowerCase() }}
+                </p>
+                <p class="mt-3 flex items-center justify-between gap-2 text-sm text-[#5b6b57]">
+                  <span>Posted by {{ request.owner.name }}</span>
+                  <ApplicationStatusBadge
+                    v-if="request.myApplication"
+                    :status="request.myApplication.status"
+                  />
                 </p>
               </div>
             </RouterLink>

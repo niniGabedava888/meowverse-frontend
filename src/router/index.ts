@@ -65,6 +65,26 @@ const router = createRouter({
           name: "request-new",
           component: () => import("@/views/RequestFormView.vue"),
         },
+        {
+          path: "requests/:id(\\d+)/edit",
+          name: "request-edit",
+          component: () => import("@/views/RequestFormView.vue"),
+        },
+        {
+          path: "requests/:id(\\d+)/applications",
+          name: "request-applications",
+          component: () => import("@/views/RequestApplicationsView.vue"),
+        },
+        {
+          path: "applications",
+          name: "applications",
+          component: () => import("@/views/ApplicationsView.vue"),
+        },
+        {
+          path: "applications/:id(\\d+)",
+          name: "application",
+          component: () => import("@/views/ApplicationDetailView.vue"),
+        },
       ],
     },
     {

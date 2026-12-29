@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countDays, isRealDate, todayISO } from "../dates";
-import { ageLabel, formatDateRange, formatPrice, plural } from "../format";
+import { ageLabel, formatDateRange, formatDateTime, formatPrice, plural } from "../format";
 
 describe("dates", () => {
   it("todayISO uses the local calendar day and pads numbers", () => {
@@ -46,5 +46,16 @@ describe("format", () => {
     expect(ageLabel("2025-06-01", now)).toBe("2 years");
     expect(ageLabel("2025-06-20", now)).toBe("1 year");
     expect(ageLabel("2030-01-01", now)).toBeNull();
+  });
+});
+
+describe("formatDateTime", () => {
+  it("shows day, month and 24-hour time", () => {
+    expect(formatDateTime("2027-01-05T14:32:00.000Z", "UTC")).toBe("5 Jan, 14:32");
+    expect(formatDateTime("2027-01-05T09:05:00.000Z", "UTC")).toBe("5 Jan, 09:05");
+  });
+
+  it("follows the given timezone", () => {
+    expect(formatDateTime("2027-01-05T22:30:00.000Z", "Asia/Tbilisi")).toBe("6 Jan, 02:30");
   });
 });

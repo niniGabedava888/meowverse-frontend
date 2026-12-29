@@ -23,6 +23,17 @@ export function formatDateRange(start: string, end: string): string {
   return `${shortDayFormat.format(asDate(start))} – ${formatDay(end)}`;
 }
 
+/** `5 Jan, 14:32`. Shown in the viewer's own timezone unless one is given (tests pass UTC). */
+export function formatDateTime(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  }).format(new Date(iso));
+}
+
 export function formatPrice(amount: number): string {
   return `${Number.isInteger(amount) ? amount : amount.toFixed(2)} ₾`;
 }
