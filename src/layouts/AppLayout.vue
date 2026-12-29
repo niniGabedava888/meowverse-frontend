@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import NotificationBell from "@/components/NotificationBell.vue";
 import { useAuthStore } from "@/stores/auth-store";
 
 const auth = useAuthStore();
@@ -61,6 +62,7 @@ async function onLogout() {
         </nav>
 
         <div class="flex items-center gap-3">
+          <NotificationBell />
           <div class="flex items-center gap-2">
             <span
               class="flex h-9 w-9 items-center justify-center rounded-full bg-[#6b8a69] text-sm font-semibold text-white"
@@ -84,7 +86,8 @@ async function onLogout() {
     </header>
 
     <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <RouterView />
+      <!-- Keyed by path, so /applications/1 -> /applications/2 loads the new one. -->
+      <RouterView :key="$route.path" />
     </main>
   </div>
 </template>

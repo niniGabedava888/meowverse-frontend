@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
   acceptApplication,
@@ -28,9 +28,11 @@ import {
   primaryButton,
   secondaryButton,
 } from "@/lib/ui";
+import { useNotificationStore } from "@/stores/notification-store";
 import type { ApplicationDetail, OfferInput } from "@/types/application";
 
 const route = useRoute();
+const notifications = useNotificationStore();
 const id = computed(() => Number(route.params.id));
 
 const application = ref<ApplicationDetail | null>(null);
@@ -115,6 +117,14 @@ async function load() {
     // A failed background refresh keeps showing what we have; the next one will try again.
   }
 }
+
+// Seeing the application, or a change to it arriving while you look, reads its notifications.
+watch(
+  () => application.value && `${application.value.id}:${application.value.updatedAt}:${application.value.offers.length}`,
+  (seen) => {
+    if (seen) void notifications.markApplicationRead(application.value!.id);
+  },
+);
 
 onMounted(async () => {
   await load();
