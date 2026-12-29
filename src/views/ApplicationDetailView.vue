@@ -14,6 +14,7 @@ import CatAvatar from "@/components/CatAvatar.vue";
 import NegotiationThread from "@/components/NegotiationThread.vue";
 import OfferForm from "@/components/OfferForm.vue";
 import { countDays } from "@/lib/dates";
+import { formatDateRange, formatPrice, plural } from "@/lib/format";
 import {
   availableActions,
   comparedToAsking,
@@ -21,6 +22,12 @@ import {
   statusMessage,
 } from "@/lib/negotiation";
 import { usePolling } from "@/lib/polling";
+import {
+  cardClass,
+  dangerButton,
+  primaryButton,
+  secondaryButton,
+} from "@/lib/ui";
 import type { ApplicationDetail, OfferInput } from "@/types/application";
 
 const route = useRoute();
@@ -189,9 +196,9 @@ const endIt = () =>
       {{ loadError }}
     </p>
 
-    <div v-else-if="application" class="mt-5">
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+    <div v-else-if="application" class="mt-4 space-y-5">
+      <header :class="[cardClass, 'flex items-center gap-5 p-5']">
+        <div class="h-24 w-24 shrink-0 overflow-hidden rounded-2xl">
           <CatAvatar
             :photo-url="application.request.cat.photoUrl"
             :name="application.request.cat.name"
@@ -204,51 +211,55 @@ const endIt = () =>
             </h1>
             <ApplicationStatusBadge :status="application.status" />
           </div>
-          <p class="text-[#5b6b57]">
+          <p class="mt-1 text-lg">
             {{
               formatDateRange(
                 application.request.startDate,
                 application.request.endDate,
               )
             }}
-            · {{ application.request.city }}
+          </p>
+          <p class="text-sm text-[#5b6b57]">
+            {{ plural(days, "day") }} · {{ application.request.city }}
           </p>
         </div>
-      </div>
+      </header>
 
       <p
         v-if="justAgreed"
-        class="mt-5 rounded-2xl bg-[#e4ecdf] px-5 py-4 font-semibold text-[#3f5a3e]"
+        class="rounded-2xl bg-[#e4ecdf] px-5 py-4 font-semibold text-[#3f5a3e]"
         role="status"
       >
         It is agreed. {{ formatPrice(application.currentOffer.pricePerDay) }} a
         day, {{ plural(application.currentOffer.visitsPerDay, "visit") }} a day.
       </p>
 
-      <p
-        :class="[
-          'mt-5 rounded-2xl px-5 py-4 text-sm',
-          isMyTurn
-            ? 'bg-[#f9e3c8] font-semibold text-[#8a4410]'
-            : 'bg-[#efe9da] text-[#5b6b57]',
-        ]"
-        :role="isMyTurn ? 'status' : undefined"
-      >
-        {{ message }}
-      </p>
+      <div class="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+        <div :class="[cardClass, 'overflow-hidden']">
+          <p
+            :class="[
+              'border-b border-[#c3d1bc] px-5 py-4 font-semibold',
+              isMyTurn
+                ? 'bg-[#f9e3c8] text-[#8a4410]'
+                : 'bg-[#e4ecdf] text-[#3f5a3e]',
+            ]"
+            :role="isMyTurn ? 'status' : undefined"
+          >
+            {{ message }}
+          </p>
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div class="space-y-5">
-          <NegotiationThread
-            :offers="application.offers"
-            :viewer-role="application.viewerRole"
-            :other-name="otherName"
-            :accepted-offer-id="application.acceptedOfferId"
-          />
+          <div class="bg-[#faf6ec] p-5">
+            <NegotiationThread
+              :offers="application.offers"
+              :viewer-role="application.viewerRole"
+              :other-name="otherName"
+              :accepted-offer-id="application.acceptedOfferId"
+            />
+          </div>
 
           <p
             v-if="actionError"
-            class="rounded-xl bg-[#fbe9dc] px-4 py-3 text-sm text-[#9a3b12]"
+            class="mx-5 mt-5 rounded-xl bg-[#fbe9dc] px-4 py-3 text-sm text-[#9a3b12]"
             role="alert"
           >
             {{ actionError }}
@@ -257,7 +268,7 @@ const endIt = () =>
           <!-- Accept: shows exactly the offer the user is about to agree to. -->
           <div
             v-if="panel === 'accept' && actions.canAccept && acceptingOffer"
-            :class="[cardClass, 'space-y-4 p-5']"
+            class="space-y-4 border-t border-[#c3d1bc] p-5"
           >
             <p class="text-lg font-bold">Agree to these terms?</p>
             <p>
@@ -297,7 +308,7 @@ const endIt = () =>
 
           <div
             v-else-if="panel === 'counter' && actions.canCounter"
-            :class="[cardClass, 'space-y-4 p-5']"
+            class="space-y-4 border-t border-[#c3d1bc] p-5"
           >
             <p class="text-lg font-bold">Your counter-offer</p>
             <OfferForm
@@ -320,7 +331,7 @@ const endIt = () =>
             v-else-if="
               panel === 'end' && (actions.canReject || actions.canWithdraw)
             "
-            :class="[cardClass, 'space-y-4 p-5']"
+            class="space-y-4 border-t border-[#c3d1bc] p-5"
           >
             <p class="text-lg font-bold">
               {{
@@ -358,7 +369,7 @@ const endIt = () =>
 
           <div
             v-else-if="application.status === 'PENDING'"
-            class="flex flex-wrap gap-3"
+            class="flex flex-wrap items-center gap-3 border-t border-[#c3d1bc] p-5"
           >
             <button
               v-if="actions.canAccept"
@@ -380,42 +391,16 @@ const endIt = () =>
             <button
               v-if="actions.canReject || actions.canWithdraw"
               type="button"
-              :class="dangerButton"
+              :class="[dangerButton, 'ml-auto']"
               @click="panel = 'end'"
             >
-              {{ actions.canReject ? "Decline" : "Withdraw" }}
+              {{ actions.canReject ? "Decline" : "Withdraw application" }}
             </button>
           </div>
         </div>
 
-        <aside :class="[cardClass, 'h-fit space-y-4 p-6']">
-          <div>
-            <p class="text-sm font-semibold text-[#4f6b4e]">The request</p>
-            <p class="mt-1 font-bold">
-              {{
-                formatDateRange(
-                  application.request.startDate,
-                  application.request.endDate,
-                )
-              }}
-            </p>
-            <p class="text-sm text-[#5b6b57]">
-              {{ plural(days, "day") }} · {{ application.request.city }}
-            </p>
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-[#4f6b4e]">
-              The owner asked for
-            </p>
-            <p class="mt-1 font-bold">
-              {{ formatPrice(application.request.askingPricePerDay) }} a day
-            </p>
-            <p class="text-sm text-[#5b6b57]">
-              {{ plural(application.request.askingVisitsPerDay, "visit") }} a
-              day
-            </p>
-          </div>
-          <div>
+        <aside :class="[cardClass, 'divide-y divide-[#c3d1bc]']">
+          <div class="p-5">
             <p class="text-sm font-semibold text-[#4f6b4e]">
               {{
                 application.status === "ACCEPTED"
@@ -423,14 +408,23 @@ const endIt = () =>
                   : "Latest offer"
               }}
             </p>
-            <p class="mt-1 font-bold">
-              {{ formatPrice(application.currentOffer.pricePerDay) }} a day
+            <p class="mt-1 text-3xl font-bold">
+              {{ formatPrice(application.currentOffer.pricePerDay * days) }}
             </p>
             <p class="text-sm text-[#5b6b57]">
+              {{ formatPrice(application.currentOffer.pricePerDay) }} a day ×
+              {{ plural(days, "day") }} ·
               {{ plural(application.currentOffer.visitsPerDay, "visit") }} a day
-              ·
-              {{ formatPrice(application.currentOffer.pricePerDay * days) }} in
-              total
+            </p>
+          </div>
+          <div class="p-5">
+            <p class="text-sm font-semibold text-[#4f6b4e]">
+              The owner asked for
+            </p>
+            <p class="mt-1 font-bold">
+              {{ formatPrice(application.request.askingPricePerDay) }} a day ·
+              {{ plural(application.request.askingVisitsPerDay, "visit") }} a
+              day
             </p>
             <p class="text-sm text-[#5b6b57]">
               {{
@@ -441,30 +435,38 @@ const endIt = () =>
               }}
             </p>
           </div>
-
-          <div v-if="application.viewerRole === 'OWNER'">
-            <p class="text-sm font-semibold text-[#4f6b4e]">The sitter</p>
-            <p class="mt-1 font-bold">{{ otherName }}</p>
-            <p
-              v-if="application.sitter.experienceInYears !== null"
-              class="text-sm text-[#5b6b57]"
+          <div class="flex gap-3 p-5">
+            <span
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#6b8a69] font-bold text-white"
+              aria-hidden="true"
+              >{{ otherName.charAt(0).replace(/[a-z]/, (c) => c.toUpperCase()) }}</span
             >
-              {{ plural(application.sitter.experienceInYears, "year") }} of
-              experience
-              <template v-if="application.sitter.city">
-                · {{ application.sitter.city }}</template
-              >
-            </p>
-            <p
-              v-if="application.sitter.bio"
-              class="mt-2 whitespace-pre-line text-sm"
-            >
-              {{ application.sitter.bio }}
-            </p>
-          </div>
-          <div v-else>
-            <p class="text-sm font-semibold text-[#4f6b4e]">Posted by</p>
-            <p class="mt-1 font-bold">{{ application.owner.name }}</p>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-[#4f6b4e]">
+                {{
+                  application.viewerRole === "OWNER" ? "The sitter" : "Posted by"
+                }}
+              </p>
+              <p class="font-bold">{{ otherName }}</p>
+              <template v-if="application.viewerRole === 'OWNER'">
+                <p
+                  v-if="application.sitter.experienceInYears !== null"
+                  class="text-sm text-[#5b6b57]"
+                >
+                  {{ plural(application.sitter.experienceInYears, "year") }} of
+                  experience
+                  <template v-if="application.sitter.city">
+                    · {{ application.sitter.city }}</template
+                  >
+                </p>
+                <p
+                  v-if="application.sitter.bio"
+                  class="mt-2 whitespace-pre-line text-sm"
+                >
+                  {{ application.sitter.bio }}
+                </p>
+              </template>
+            </div>
           </div>
         </aside>
       </div>

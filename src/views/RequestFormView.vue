@@ -2,15 +2,22 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { listMyCats } from "@/api/cats";
-import { createSittingRequest } from "@/api/sittingRequests";
+import {
+  createSittingRequest,
+  getSittingRequest,
+  updateSittingRequest,
+} from "@/api/sittingRequests";
 import FormField from "@/components/FormField.vue";
 import { countDays, isRealDate, todayISO } from "@/lib/dates";
 import { formatPrice, plural } from "@/lib/format";
 import {
+  changedFields,
+  formFromRequest,
   MAX_DAYS,
   MAX_VISITS,
+  toCreateInput,
   validateRequestForm,
-  type RequestFormValues,
+  type RequestFormState,
 } from "@/lib/requestForm";
 import {
   cardClass,
@@ -19,19 +26,26 @@ import {
   secondaryButton,
 } from "@/lib/ui";
 import type { Cat } from "@/types/cat";
+import type { SittingRequest } from "@/types/sittingRequest";
 
 const route = useRoute();
 const router = useRouter();
 
+// The same view serves "new request" and "edit request"; only the edit route has an id.
+const editingId = route.name === "request-edit" ? Number(route.params.id) : null;
+const isEditing = editingId !== null;
+// The request as it was loaded, so that saving can send only what changed.
+const original = ref<SittingRequest | null>(null);
+
 const cats = ref<Cat[]>([]);
-const isLoadingCats = ref(true);
+const isLoading = ref(true);
 const isSaving = ref(false);
 const errorMessage = ref("");
 // Errors only appear after the first submit attempt, so the form does not shout while being filled.
 const submitted = ref(false);
 const today = todayISO();
 
-const form = reactive<RequestFormValues & { address: string; notes: string }>({
+const form = reactive<RequestFormState>({
   catId: "",
   startDate: "",
   endDate: "",
@@ -40,10 +54,19 @@ const form = reactive<RequestFormValues & { address: string; notes: string }>({
   city: "",
   address: "",
   notes: "",
+  timeWindows: [],
+  latitude: null,
+  longitude: null,
 });
 
-const errors = computed(() =>
-  submitted.value ? validateRequestForm(form) : {},
+const validate = () =>
+  validateRequestForm(form, today, original.value?.startDate);
+
+const errors = computed(() => (submitted.value ? validate() : {}));
+
+// The API freezes dates, visits and price while sitters are waiting for an answer.
+const termsFrozen = computed(
+  () => (original.value?.pendingApplications ?? 0) > 0,
 );
 
 const days = computed(() =>
@@ -62,6 +85,11 @@ const total = computed(() => {
 onMounted(async () => {
   try {
     cats.value = await listMyCats();
+    if (editingId !== null) {
+      original.value = await getSittingRequest(editingId);
+      Object.assign(form, formFromRequest(original.value));
+      return;
+    }
     // Coming from "Find a sitter" on a cat card: that cat is already chosen.
     const wanted = String(route.query.catId ?? "");
     if (cats.value.some((cat) => String(cat.id) === wanted))
@@ -71,27 +99,25 @@ onMounted(async () => {
     errorMessage.value =
       error instanceof Error ? error.message : "Something went wrong";
   } finally {
-    isLoadingCats.value = false;
+    isLoading.value = false;
   }
 });
 
 async function onSubmit() {
   submitted.value = true;
-  if (Object.keys(validateRequestForm(form)).length > 0) return;
+  if (Object.keys(validate()).length > 0) return;
 
   errorMessage.value = "";
   isSaving.value = true;
   try {
-    await createSittingRequest({
-      catId: Number(form.catId),
-      startDate: form.startDate,
-      endDate: form.endDate,
-      visitsPerDay: Number(form.visitsPerDay),
-      pricePerDay: Number(form.pricePerDay),
-      city: form.city.trim(),
-      address: form.address.trim() || undefined,
-      notes: form.notes.trim() || undefined,
-    });
+    if (original.value) {
+      const changes = changedFields(original.value, form);
+      if (Object.keys(changes).length > 0) {
+        await updateSittingRequest(original.value.id, changes);
+      }
+    } else {
+      await createSittingRequest(toCreateInput(form));
+    }
     await router.push({ name: "requests" });
   } catch (error) {
     errorMessage.value =
@@ -109,9 +135,27 @@ async function onSubmit() {
       class="text-sm font-semibold text-[#4f6b4e] underline"
       >Back to my requests</RouterLink
     >
-    <h1 class="mt-3 text-3xl font-bold">Ask for a sitter</h1>
+    <h1 class="mt-3 text-3xl font-bold">
+      {{ isEditing ? "Edit your request" : "Ask for a sitter" }}
+    </h1>
 
-    <p v-if="isLoadingCats" class="mt-8 text-[#5b6b57]">Loading...</p>
+    <p v-if="isLoading" class="mt-8 text-[#5b6b57]">Loading...</p>
+
+    <!-- Never show an empty edit form: saving it would look like wiping the request. -->
+    <p
+      v-else-if="isEditing && !original"
+      class="mt-8 rounded-xl bg-[#fbe9dc] px-4 py-3 text-sm text-[#9a3b12]"
+      role="alert"
+    >
+      {{ errorMessage }}
+    </p>
+
+    <p
+      v-else-if="original && original.status !== 'OPEN'"
+      :class="[cardClass, 'mt-8 p-8 text-center']"
+    >
+      Only open requests can be edited.
+    </p>
 
     <div
       v-else-if="cats.length === 0"
@@ -129,9 +173,21 @@ async function onSubmit() {
     <form v-else class="mt-6 space-y-8" novalidate @submit.prevent="onSubmit">
       <div :class="[cardClass, 'space-y-5 p-6']">
         <h2 class="text-xl font-bold">When do you need someone?</h2>
+        <p
+          v-if="termsFrozen"
+          class="rounded-xl bg-[#f9e3c8] px-4 py-3 text-sm text-[#8a4410]"
+        >
+          Sitters are waiting for your answer, so dates, visits and price are
+          locked. Decline their applications to change them.
+        </p>
 
         <FormField label="Which cat?" for="catId" :error="errors.catId">
-          <select id="catId" v-model="form.catId" :class="inputClass">
+          <select
+            id="catId"
+            v-model="form.catId"
+            :class="inputClass"
+            :disabled="isEditing"
+          >
             <option value="" disabled>Choose a cat</option>
             <option v-for="cat in cats" :key="cat.id" :value="String(cat.id)">
               {{ cat.name }}
@@ -148,6 +204,7 @@ async function onSubmit() {
             <input
               id="startDate"
               v-model="form.startDate"
+              :disabled="termsFrozen"
               type="date"
               :min="today"
               :class="inputClass"
@@ -162,6 +219,7 @@ async function onSubmit() {
             <input
               id="endDate"
               v-model="form.endDate"
+              :disabled="termsFrozen"
               type="date"
               :min="form.startDate || today"
               :class="inputClass"
@@ -178,6 +236,7 @@ async function onSubmit() {
             <select
               id="visitsPerDay"
               v-model="form.visitsPerDay"
+              :disabled="termsFrozen"
               :class="inputClass"
             >
               <option v-for="n in MAX_VISITS" :key="n" :value="String(n)">
@@ -193,6 +252,7 @@ async function onSubmit() {
             <input
               id="pricePerDay"
               v-model="form.pricePerDay"
+              :disabled="termsFrozen"
               type="number"
               min="1"
               max="10000"
@@ -271,7 +331,10 @@ async function onSubmit() {
 
       <div class="flex gap-3">
         <button type="submit" :class="primaryButton" :disabled="isSaving">
-          {{ isSaving ? "Posting..." : "Post request" }}
+          <template v-if="isEditing">{{
+            isSaving ? "Saving..." : "Save changes"
+          }}</template>
+          <template v-else>{{ isSaving ? "Posting..." : "Post request" }}</template>
         </button>
         <RouterLink :to="{ name: 'requests' }" :class="secondaryButton"
           >Cancel</RouterLink

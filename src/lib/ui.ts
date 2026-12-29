@@ -1,6 +1,6 @@
 // Shared Tailwind classes, so every form and button looks the same.
 export const inputClass =
-  "w-full rounded-xl border border-[#c3d1bc] bg-[#fffdf8] px-4 py-3 text-base text-[#3d2b1f] outline-none transition placeholder:text-[#8d9a88] focus:border-[#b8631d] focus:ring-2 focus:ring-[#dc8a3c]/30";
+  "w-full rounded-xl border border-[#c3d1bc] bg-[#fffdf8] px-4 py-3 text-base text-[#3d2b1f] outline-none transition placeholder:text-[#8d9a88] focus:border-[#b8631d] focus:ring-2 focus:ring-[#dc8a3c]/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const primaryButton =
   "inline-flex items-center justify-center rounded-xl bg-[#b8631d] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#9f5217] disabled:cursor-not-allowed disabled:opacity-60";
