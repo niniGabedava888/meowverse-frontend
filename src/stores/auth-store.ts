@@ -46,6 +46,11 @@ export const useAuthStore = defineStore("auth", () => {
     user.value = null;
   }
 
+  /** Keeps the header in step after the user edits their own details. */
+  function setUser(updated: SessionUser) {
+    user.value = toSessionUser(updated);
+  }
+
   /** Best effort: whatever the server says, this device ends up logged out. */
   async function logout() {
     try {
@@ -57,5 +62,5 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  return { user, isLoggedIn, setSession, loadUser, clearSession, logout };
+  return { user, isLoggedIn, setSession, setUser, loadUser, clearSession, logout };
 });
