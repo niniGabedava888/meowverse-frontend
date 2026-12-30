@@ -61,7 +61,7 @@ describe("auth store", () => {
       email: "nino@test.local",
       name: "Nino",
       surname: "G",
-      profilePhotoUrl: "https://example.com/p.jpg",
+      phone: null, profilePhotoUrl: "https://example.com/p.jpg",
     });
 
     const store = useAuthStore();

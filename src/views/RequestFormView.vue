@@ -60,13 +60,20 @@ const form = reactive<RequestFormState>({
 });
 
 const validate = () =>
-  validateRequestForm(form, today, original.value?.startDate);
+  validateRequestForm(
+    form,
+    today,
+    original.value?.startDate,
+    original.value?.status === "OPEN" && original.value.address === null,
+  );
 
 const errors = computed(() => (submitted.value ? validate() : {}));
 
-// The API freezes dates, visits and price while sitters are waiting for an answer.
+// Once a sitter is accepted, only the address and notes can change.
+const isMatched = computed(() => original.value?.status === "MATCHED");
+// The API also freezes dates, visits and price while sitters are waiting for an answer.
 const termsFrozen = computed(
-  () => (original.value?.pendingApplications ?? 0) > 0,
+  () => isMatched.value || (original.value?.pendingApplications ?? 0) > 0,
 );
 
 const days = computed(() =>
@@ -151,10 +158,10 @@ async function onSubmit() {
     </p>
 
     <p
-      v-else-if="original && original.status !== 'OPEN'"
+      v-else-if="original && original.status !== 'OPEN' && !isMatched"
       :class="[cardClass, 'mt-8 p-8 text-center']"
     >
-      Only open requests can be edited.
+      This request can no longer be edited.
     </p>
 
     <div
@@ -177,8 +184,14 @@ async function onSubmit() {
           v-if="termsFrozen"
           class="rounded-xl bg-[#f9e3c8] px-4 py-3 text-sm text-[#8a4410]"
         >
-          Sitters are waiting for your answer, so dates, visits and price are
-          locked. Decline their applications to change them.
+          <template v-if="isMatched">
+            You have accepted a sitter, so only the address and notes can
+            change.
+          </template>
+          <template v-else>
+            Sitters are waiting for your answer, so dates, visits and price are
+            locked. Decline their applications to change them.
+          </template>
         </p>
 
         <FormField label="Which cat?" for="catId" :error="errors.catId">
@@ -286,6 +299,7 @@ async function onSubmit() {
           <input
             id="city"
             v-model="form.city"
+            :disabled="isMatched"
             type="text"
             maxlength="100"
             placeholder="Tbilisi"
@@ -295,6 +309,7 @@ async function onSubmit() {
         <FormField
           label="Address"
           for="address"
+          :error="errors.address"
           hint="Private. Only the sitter you accept will see it."
         >
           <input

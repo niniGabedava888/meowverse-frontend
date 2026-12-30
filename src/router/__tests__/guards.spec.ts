@@ -12,7 +12,7 @@ const me = {
   email: "a@b.c",
   name: "Nino",
   surname: "G",
-  profilePhotoUrl: null,
+  phone: null, profilePhotoUrl: null,
 };
 
 async function visit(path: string) {

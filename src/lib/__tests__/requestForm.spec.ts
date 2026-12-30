@@ -18,6 +18,7 @@ const valid: RequestFormValues = {
   visitsPerDay: "2",
   pricePerDay: "25",
   city: "Tbilisi",
+  address: "Chavchavadze Ave 1",
 };
 
 const check = (overrides: Partial<RequestFormValues>) =>
@@ -35,6 +36,11 @@ describe("validateRequestForm", () => {
   it("requires a cat and a city", () => {
     expect(check({ catId: "" }).catId).toBeDefined();
     expect(check({ city: "   " }).city).toBeDefined();
+  });
+
+  it("requires an address, except for an old request that never had one", () => {
+    expect(check({ address: "  " }).address).toBeDefined();
+    expect(validateRequestForm({ ...valid, address: "" }, today, undefined, true)).toEqual({});
   });
 
   it("checks the dates", () => {
@@ -138,7 +144,7 @@ describe("formFromRequest and toCreateInput", () => {
   it("leaves out blank optional fields and a missing position", () => {
     const form = { ...formFromRequest(original), address: "  ", notes: "", latitude: null, longitude: null };
     const input = toCreateInput(form);
-    expect(input.address).toBeUndefined();
+    expect(input.address).toBe(""); // validation stops this before it is sent
     expect(input.notes).toBeUndefined();
     expect(input).not.toHaveProperty("latitude");
     expect(input).not.toHaveProperty("longitude");

@@ -4,5 +4,6 @@ export interface CurrentUser {
   email: string;
   name: string;
   surname: string;
+  phone: string | null;
   profilePhotoUrl: string | null;
 }

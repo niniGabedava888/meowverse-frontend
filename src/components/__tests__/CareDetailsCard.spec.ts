@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCareDetails } from "@/api/applications";
 import { HttpError } from "@/api/http";
@@ -17,6 +17,7 @@ const empty = {
 async function open() {
   const wrapper = mount(CareDetailsCard, {
     props: { applicationId: 4, viewerRole: "SITTER", catName: "Miso" },
+    global: { stubs: { RouterLink: RouterLinkStub } },
   });
   await flushPromises();
   return wrapper;
@@ -29,6 +30,8 @@ describe("CareDetailsCard", () => {
     vi.mocked(getCareDetails).mockResolvedValue({
       address: "Chavchavadze Ave 1",
       notes: null,
+      owner: { name: "Nino", phone: "+995 555 000 000" },
+      sitter: { name: "Ana", phone: null },
       cat: { ...empty, medication: "Half a tablet" },
     });
     const wrapper = await open();
@@ -37,6 +40,19 @@ describe("CareDetailsCard", () => {
     expect(wrapper.text()).toContain("Half a tablet");
     expect(wrapper.text()).not.toContain("Feeding");
     expect(wrapper.text()).not.toContain("Vet");
+  });
+
+  it("shows the other side's number and asks for your own", async () => {
+    vi.mocked(getCareDetails).mockResolvedValue({
+      address: "A 1",
+      notes: null,
+      cat: empty,
+      owner: { name: "Nino", phone: "+995 555 000 000" },
+      sitter: { name: "Ana", phone: null },
+    });
+    const wrapper = await open();
+    expect(wrapper.get('a[href="tel:+995 555 000 000"]').text()).toBe("+995 555 000 000");
+    expect(wrapper.text()).toContain("Add your phone number");
   });
 
   it("says so when access has ended", async () => {

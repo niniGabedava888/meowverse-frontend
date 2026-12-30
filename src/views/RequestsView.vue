@@ -152,12 +152,18 @@ async function cancel(request: SittingRequest) {
                 : "Applicants"
             }}
           </RouterLink>
+          <RouterLink
+            v-if="request.status === 'MATCHED'"
+            :to="{ name: 'request-edit', params: { id: request.id } }"
+            :class="secondaryButton"
+            >Edit address &amp; notes</RouterLink
+          >
           <div v-if="request.status === 'OPEN'" class="flex gap-2">
-              <RouterLink
-                :to="{ name: 'request-edit', params: { id: request.id } }"
-                :class="secondaryButton"
-                >Edit</RouterLink
-              >
+            <RouterLink
+              :to="{ name: 'request-edit', params: { id: request.id } }"
+              :class="secondaryButton"
+              >Edit</RouterLink
+            >
             <button
               v-if="confirmingId !== request.id"
               type="button"

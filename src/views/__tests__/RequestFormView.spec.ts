@@ -71,6 +71,17 @@ describe("RequestFormView when editing", () => {
     expect(push).toHaveBeenCalledWith({ name: "requests" });
   });
 
+  it("allows only the address and notes once a sitter is accepted", async () => {
+    const wrapper = await open({ status: "MATCHED" });
+    for (const id of ["startDate", "pricePerDay", "city"]) {
+      expect(wrapper.get(`#${id}`).attributes("disabled")).toBeDefined();
+    }
+    await wrapper.get("#address").setValue("New Street 5");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(updateSittingRequest).toHaveBeenCalledWith(7, { address: "New Street 5" });
+  });
+
   it("locks the terms while sitters are waiting", async () => {
     const wrapper = await open({ pendingApplications: 1 });
     expect(wrapper.get("#pricePerDay").attributes("disabled")).toBeDefined();

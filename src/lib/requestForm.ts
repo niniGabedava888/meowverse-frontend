@@ -26,6 +26,7 @@ export interface RequestFormValues {
   visitsPerDay: string;
   pricePerDay: PriceInput;
   city: string;
+  address: string;
 }
 
 export type RequestFormErrors = Partial<
@@ -41,6 +42,8 @@ export function validateRequestForm(
    * and leaving that date alone must not be an error (only typing a new past date is).
    */
   unchangedStartDate?: string,
+  /** True when editing an old request saved without an address, so other edits are not blocked. */
+  addressOptional = false,
 ): RequestFormErrors {
   const errors: RequestFormErrors = {};
 
@@ -70,6 +73,8 @@ export function validateRequestForm(
 
   if (values.city.trim() === "")
     errors.city = "Tell sitters which city you are in.";
+  if (!addressOptional && values.address.trim() === "")
+    errors.address = "Add the address, so your sitter knows where to go.";
 
   return errors;
 }
@@ -93,7 +98,6 @@ export function timeWindowsLabel(windows: TimeWindow[]): string {
 
 /** Everything on the request form, including the parts that are not validated. */
 export interface RequestFormState extends RequestFormValues {
-  address: string;
   notes: string;
   timeWindows: TimeWindow[];
   latitude: number | null;
@@ -126,7 +130,7 @@ export function toCreateInput(form: RequestFormState): CreateSittingRequestInput
     visitsPerDay: Number(form.visitsPerDay),
     pricePerDay: Number(form.pricePerDay),
     city: form.city.trim(),
-    address: form.address.trim() || undefined,
+    address: form.address.trim(),
     notes: form.notes.trim() || undefined,
     // Position is all or nothing: the API refuses half a coordinate.
     ...(form.latitude !== null && form.longitude !== null

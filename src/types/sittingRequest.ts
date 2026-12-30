@@ -34,7 +34,7 @@ export interface CreateSittingRequestInput {
   visitsPerDay: number;
   pricePerDay: number;
   city: string;
-  address?: string;
+  address: string;
   latitude?: number;
   longitude?: number;
   timeWindows?: TimeWindow[];

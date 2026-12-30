@@ -63,7 +63,11 @@ async function onLogout() {
 
         <div class="flex items-center gap-3">
           <NotificationBell />
-          <div class="flex items-center gap-2">
+          <RouterLink
+            :to="{ name: 'account' }"
+            class="flex items-center gap-2 rounded-lg transition hover:opacity-80"
+            aria-label="My account"
+          >
             <span
               class="flex h-9 w-9 items-center justify-center rounded-full bg-[#6b8a69] text-sm font-semibold text-white"
               aria-hidden="true"
@@ -73,7 +77,7 @@ async function onLogout() {
             <span class="hidden text-sm font-semibold sm:block">
               {{ auth.user?.name }} {{ auth.user?.surname }}
             </span>
-          </div>
+          </RouterLink>
           <button
             type="button"
             class="rounded-lg border border-[#c3d1bc] px-3 py-1.5 text-sm font-semibold text-[#4f6b4e] transition hover:bg-[#e4ecdf]"
