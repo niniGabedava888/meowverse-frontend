@@ -5,6 +5,7 @@ import type {
   ApplyInput,
   OfferInput,
 } from "@/types/application";
+import type { CareDetails } from "@/types/careDetails";
 
 const post = <T>(path: string, body?: unknown) =>
   http<T>(path, {
@@ -39,3 +40,7 @@ export const rejectApplication = (id: number) =>
 
 export const withdrawApplication = (id: number) =>
   post<ApplicationDetail>(`/applications/${id}/withdraw`);
+
+/** Only the owner and the accepted sitter get an answer; everyone else gets 404. */
+export const getCareDetails = (id: number) =>
+  http<CareDetails>(`/applications/${id}/care-details`);

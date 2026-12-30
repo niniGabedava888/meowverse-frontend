@@ -10,6 +10,7 @@ import {
 } from "@/api/applications";
 import { HttpError } from "@/api/http";
 import ApplicationStatusBadge from "@/components/ApplicationStatusBadge.vue";
+import CareDetailsCard from "@/components/CareDetailsCard.vue";
 import CatAvatar from "@/components/CatAvatar.vue";
 import NegotiationThread from "@/components/NegotiationThread.vue";
 import OfferForm from "@/components/OfferForm.vue";
@@ -243,6 +244,14 @@ const endIt = () =>
         It is agreed. {{ formatPrice(application.currentOffer.pricePerDay) }} a
         day, {{ plural(application.currentOffer.visitsPerDay, "visit") }} a day.
       </p>
+
+      <CareDetailsCard
+        v-if="application.status === 'ACCEPTED'"
+        :key="application.id"
+        :application-id="application.id"
+        :viewer-role="application.viewerRole"
+        :cat-name="application.request.cat.name"
+      />
 
       <div class="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
         <div :class="[cardClass, 'overflow-hidden']">
